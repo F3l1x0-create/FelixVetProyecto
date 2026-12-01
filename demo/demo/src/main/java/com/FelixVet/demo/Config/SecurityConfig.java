@@ -24,8 +24,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(
-            JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
@@ -34,25 +33,22 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-
         configuration.setAllowedOrigins(
             Arrays.asList(
                 "http://localhost:5173",
-                "http://localhost:5174"
+                "http://localhost:5174",
+                "http://localhost:5176"
             )
         );
-
 
         configuration.setAllowedMethods(
             Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS")
         );
-
 
         configuration.setAllowedHeaders(
             Arrays.asList("Authorization", "Content-Type", "Accept")
@@ -67,7 +63,6 @@ public class SecurityConfig {
 
         return source;
     }
-
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
@@ -84,12 +79,9 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-
                 .requestMatchers("/api/auth/**").permitAll()
-
 
                 .requestMatchers(
                     "/swagger-ui/**",
@@ -97,16 +89,13 @@ public class SecurityConfig {
                     "/v3/api-docs/**"
                 ).permitAll()
 
-
                 .requestMatchers("/actuator/health").permitAll()
-
 
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/productos/**",
                     "/api/categorias/**"
                 ).permitAll()
-
 
                 .requestMatchers(
                     HttpMethod.POST, "/api/productos/**"
@@ -120,7 +109,6 @@ public class SecurityConfig {
                     HttpMethod.DELETE, "/api/productos/**"
                 ).hasRole("ADMIN")
 
-
                 .requestMatchers(
                     HttpMethod.POST, "/api/categorias/**"
                 ).hasRole("ADMIN")
@@ -133,14 +121,11 @@ public class SecurityConfig {
                     HttpMethod.DELETE, "/api/categorias/**"
                 ).hasRole("ADMIN")
 
-
                 .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
                 .requestMatchers("/api/roles/**").hasRole("ADMIN")
 
-
                 .anyRequest().authenticated()
             )
-
 
             .addFilterBefore(
                 jwtAuthenticationFilter,
